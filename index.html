@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameSpaceFragment | ミニゲーム置き場</title>
+<meta name="description" content="ブラウザで遊べるミニゲーム置き場。謎解き中心、連携ストーリーあり。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="site-title" href="./">GameSpace<span class="fragment">Fragment</span></a>
+  <nav class="site-nav">
+    <a href="./" class="active">ゲーム一覧</a>
+    <a href="mypage.html">マイページ</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>ミニゲーム置き場</h1>
+    <p>ブラウザだけで遊べるミニゲームを置いていく場所。謎解き中心で、能力値や進行が連携するストーリーものも増えていく予定。</p>
+  </section>
+
+  <h2 class="section-title">ゲーム一覧</h2>
+  <div id="game-list"></div>
+</main>
+
+<footer class="site-footer">GameSpaceFragment</footer>
+
+<script src="assets/save.js"></script>
+<script src="assets/games.js"></script>
+<script>
+(function () {
+  "use strict";
+  var listEl = document.getElementById("game-list");
+  var games = window.GSF_GAMES || [];
+  var records = window.GSF.load().records;
+
+  if (games.length === 0) {
+    listEl.innerHTML =
+      '<div class="empty">まだゲームがありません。<br>最初の1本が置かれるのをお楽しみに。</div>';
+    return;
+  }
+
+  var grid = document.createElement("div");
+  grid.className = "game-grid";
+
+  games.forEach(function (game) {
+    var record = records[game.id];
+    var card = document.createElement("a");
+    card.className = "game-card";
+    card.href = game.path;
+
+    var badges = "";
+    if (game.genre) badges += '<span class="badge">' + escapeHtml(game.genre) + "</span>";
+    if (game.story) badges += '<span class="badge story">連携ストーリー</span>';
+    if (record && record.cleared) badges += '<span class="badge cleared">クリア済み</span>';
+
+    card.innerHTML =
+      '<div class="badges">' + badges + "</div>" +
+      "<h3>" + escapeHtml(game.title) + "</h3>" +
+      "<p>" + escapeHtml(game.description || "") + "</p>";
+    grid.appendChild(card);
+  });
+
+  listEl.appendChild(grid);
+
+  function escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+})();
+</script>
+</body>
+</html>

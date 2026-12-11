@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>マイページ | GameSpaceFragment</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="site-title" href="./">GameSpace<span class="fragment">Fragment</span></a>
+  <nav class="site-nav">
+    <a href="./">ゲーム一覧</a>
+    <a href="mypage.html" class="active">マイページ</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>マイページ</h1>
+    <p>プレイヤーの状態と記録は、このブラウザの中に保存されます。</p>
+  </section>
+
+  <section class="panel">
+    <h2>プロフィール</h2>
+    <label class="field">
+      <span>プレイヤー名</span>
+      <input type="text" id="player-name" placeholder="名前を入力" autocomplete="off">
+    </label>
+    <div class="button-row">
+      <button class="primary" id="save-name">保存する</button>
+    </div>
+    <p class="status-msg" id="profile-status"></p>
+  </section>
+
+  <section class="panel">
+    <h2>キャラクター</h2>
+    <div id="character-area">
+      <p>キャラクターはまだ登録されていません。</p>
+      <p class="notice">キャラシ保管所からの取り込みは準備中です。取り込むと、能力値や技能が連携ストーリーのゲームで使えるようになります。</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>プレイ記録</h2>
+    <div id="records-area"></div>
+  </section>
+
+  <section class="panel">
+    <h2>セーブデータ</h2>
+    <p class="notice">データはこのブラウザの localStorage に保存されています。別のブラウザや端末へ移すときは、書き出したテキストを貼り付けて読み込んでください。</p>
+    <label class="field">
+      <span>セーブデータ（書き出し／読み込み）</span>
+      <textarea id="save-text" spellcheck="false"></textarea>
+    </label>
+    <div class="button-row">
+      <button id="export-save">書き出す</button>
+      <button id="import-save">読み込む</button>
+      <button class="danger" id="reset-save">データを消す</button>
+    </div>
+    <p class="status-msg" id="save-status"></p>
+  </section>
+</main>
+
+<footer class="site-footer">GameSpaceFragment</footer>
+
+<script src="assets/save.js"></script>
+<script src="assets/games.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var nameInput = document.getElementById("player-name");
+  var profileStatus = document.getElementById("profile-status");
+  var saveStatus = document.getElementById("save-status");
+  var saveText = document.getElementById("save-text");
+
+  function render() {
+    var data = window.GSF.load();
+    nameInput.value = data.player.name || "";
+    renderRecords(data);
+  }
+
+  function renderRecords(data) {
+    var area = document.getElementById("records-area");
+    var games = window.GSF_GAMES || [];
+    var titleById = {};
+    games.forEach(function (g) { titleById[g.id] = g.title; });
+
+    var ids = Object.keys(data.records);
+    if (ids.length === 0) {
+      area.innerHTML = '<p class="notice">まだ記録がありません。ゲームを遊ぶとここに残ります。</p>';
+      return;
+    }
+
+    var rows = ids.map(function (id) {
+      var r = data.records[id];
+      return "<tr>" +
+        "<td>" + escapeHtml(titleById[id] || id) + "</td>" +
+        "<td>" + (r.cleared ? "クリア済み" : "プレイ中") + "</td>" +
+        "<td>" + (r.bestScore === null ? "-" : r.bestScore) + "</td>" +
+        "<td>" + r.playCount + "回</td>" +
+        "</tr>";
+    }).join("");
+
+    area.innerHTML =
+      '<table class="records"><thead><tr>' +
+      "<th>ゲーム</th><th>状態</th><th>ベストスコア</th><th>プレイ回数</th>" +
+      "</tr></thead><tbody>" + rows + "</tbody></table>";
+  }
+
+  document.getElementById("save-name").addEventListener("click", function () {
+    var name = nameInput.value.trim();
+    window.GSF.update(function (data) { data.player.name = name; });
+    profileStatus.textContent = "保存しました。";
+  });
+
+  document.getElementById("export-save").addEventListener("click", function () {
+    saveText.value = window.GSF.exportJson();
+    saveText.select();
+    saveStatus.textContent = "書き出しました。テキストをコピーして保管してください。";
+  });
+
+  document.getElementById("import-save").addEventListener("click", function () {
+    try {
+      window.GSF.importJson(saveText.value);
+      render();
+      saveStatus.textContent = "読み込みました。";
+    } catch (e) {
+      saveStatus.textContent = "読み込めませんでした。テキストが正しいか確認してください。";
+    }
+  });
+
+  document.getElementById("reset-save").addEventListener("click", function () {
+    if (!window.confirm("セーブデータをすべて消します。よろしいですか？")) return;
+    window.GSF.reset();
+    saveText.value = "";
+    render();
+    saveStatus.textContent = "データを消しました。";
+  });
+
+  function escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

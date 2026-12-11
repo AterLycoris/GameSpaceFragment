@@ -1,0 +1,193 @@
+:root {
+  --bg: #0d1021;
+  --bg-soft: #161a33;
+  --card: #1c2142;
+  --text: #eef0ff;
+  --muted: #a7abd0;
+  --accent: #ffd166;
+  --accent-2: #7ee0d2;
+  --border: #2e3565;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: radial-gradient(1200px 600px at 50% -10%, #232a5e 0%, var(--bg) 60%);
+  color: var(--text);
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+  min-height: 100vh;
+}
+
+a { color: var(--accent-2); }
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(13, 16, 33, 0.7);
+  position: sticky;
+  top: 0;
+  backdrop-filter: blur(6px);
+}
+
+.site-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.site-title .fragment { color: var(--accent); }
+
+.site-nav { display: flex; gap: 8px; }
+
+.site-nav a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.site-nav a:hover { color: var(--text); }
+
+.site-nav a.active {
+  color: var(--bg);
+  background: var(--accent);
+  font-weight: 700;
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 20px 64px;
+}
+
+.hero { padding: 24px 0 8px; }
+.hero h1 { margin: 0 0 8px; font-size: 32px; }
+.hero p { margin: 0; color: var(--muted); line-height: 1.7; }
+
+.section-title {
+  margin: 32px 0 12px;
+  font-size: 18px;
+  border-left: 4px solid var(--accent);
+  padding-left: 10px;
+}
+
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.game-card {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  text-decoration: none;
+  color: var(--text);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.game-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.game-card h3 { margin: 0 0 6px; font-size: 17px; }
+.game-card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+.badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+
+.badge {
+  font-size: 12px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.badge.story { color: var(--accent); border-color: var(--accent); }
+.badge.cleared { color: var(--bg); background: var(--accent-2); border-color: var(--accent-2); font-weight: 700; }
+
+.empty {
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.panel {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.panel h2 { margin: 0 0 12px; font-size: 17px; }
+.panel p { color: var(--muted); line-height: 1.7; }
+
+label.field { display: block; margin-bottom: 12px; }
+label.field span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+
+input[type="text"], textarea {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+}
+
+textarea { min-height: 120px; resize: vertical; }
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 999px;
+  padding: 9px 18px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+button.danger { border-color: #ff7b7b; color: #ff9b9b; }
+button:hover { filter: brightness(1.12); }
+
+.button-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+table.records { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.records th, table.records td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+table.records th { color: var(--muted); font-weight: 600; }
+
+.notice { font-size: 13px; color: var(--muted); line-height: 1.7; }
+.status-msg { min-height: 1.4em; font-size: 14px; color: var(--accent-2); }
+
+.site-footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 24px 20px 40px;
+}
