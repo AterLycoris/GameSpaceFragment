@@ -221,14 +221,15 @@ table.records th { color: var(--muted); font-weight: 600; }
 /* スマートフォン向け */
 @media (max-width: 640px) {
   .site-header {
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: flex-start;
     padding: 10px 12px;
-    gap: 8px;
+    gap: 6px;
   }
-  .site-title { font-size: 17px; }
-  .site-nav { gap: 4px; flex-wrap: wrap; }
-  .site-nav a { padding: 8px 10px; font-size: 14px; }
-  .theme-toggle { padding: 8px 10px; font-size: 13px; }
+  .site-title { font-size: 18px; white-space: nowrap; }
+  .site-nav { gap: 4px; flex-wrap: wrap; width: 100%; }
+  .site-nav a { padding: 8px 10px; font-size: 14px; white-space: nowrap; }
+  .theme-toggle { padding: 8px 10px; font-size: 13px; white-space: nowrap; }
   main { padding: 16px 12px 48px; }
   .hero { padding: 12px 0 4px; }
   .hero h1 { font-size: 24px; }
