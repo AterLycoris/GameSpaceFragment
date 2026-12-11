@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>論理パズル | GameSpaceFragment</title>
 <meta name="description" content="ヒントから組み合わせを当てる論理パズル。21形式から4321形式まで全10ステージ。">
-<script src="../../assets/theme.js?v=20261212c"></script>
-<link rel="stylesheet" href="../../assets/style.css?v=20261212c">
+<script src="../../assets/theme.js?v=20261212d"></script>
+<link rel="stylesheet" href="../../assets/style.css?v=20261212d">
 <style>
   .stage-select { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; }
   .stage-select button { min-width: 52px; padding: 8px 10px; }
@@ -23,7 +23,8 @@
     text-orientation: upright;
     letter-spacing: 0.08em;
     padding: 8px 0;
-    vertical-align: middle;
+    vertical-align: bottom;
+    padding-bottom: 6px;
   }
   table.logic-grid th, table.logic-grid td {
     border: 1px solid var(--border);
@@ -36,6 +37,8 @@
   table.logic-grid th { background: var(--bg-soft); padding: 4px 6px; font-weight: 600; white-space: nowrap; }
   table.logic-grid th.row-label { text-align: right; padding-right: 10px; }
   table.logic-grid td.spacer { border: none; background: transparent; }
+  table.logic-grid tr.block-bottom td.spacer,
+  table.logic-grid tr.block-top td.spacer { border: none; }
   table.logic-grid td.block-left { border-left: 3px solid var(--muted); }
   table.logic-grid td.block-right { border-right: 3px solid var(--muted); }
   table.logic-grid th.block-left { border-left: 3px solid var(--muted); }
@@ -109,8 +112,8 @@
 
 <footer class="site-footer">GameSpaceFragment</footer>
 
-<script src="../../assets/save.js?v=20261212c"></script>
-<script src="stages.js?v=20261212c"></script>
+<script src="../../assets/save.js?v=20261212d"></script>
+<script src="stages.js?v=20261212d"></script>
 <script>
 (function () {
   "use strict";
