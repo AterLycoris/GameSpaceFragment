@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>マイページ | GameSpaceFragment</title>
+<script src="assets/theme.js"></script>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -12,6 +13,7 @@
   <nav class="site-nav">
     <a href="./">ゲーム一覧</a>
     <a href="mypage.html" class="active">マイページ</a>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false">ナイトモード</button>
   </nav>
 </header>
 
@@ -19,6 +21,15 @@
   <section class="hero">
     <h1>マイページ</h1>
     <p>プレイヤーの状態と記録は、このブラウザの中に保存されます。</p>
+  </section>
+
+  <section class="panel">
+    <h2>画面設定</h2>
+    <div class="theme-choices">
+      <label><input type="radio" name="gsf-theme" value="light"> ライトモード（白背景）</label>
+      <label><input type="radio" name="gsf-theme" value="dark"> ナイトモード</label>
+    </div>
+    <p class="notice">選択はこのブラウザに保存され、ゲーム画面にも反映されます。</p>
   </section>
 
   <section class="panel">

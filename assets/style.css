@@ -1,19 +1,37 @@
+/* 既定は白背景（ライト）。ナイトモードは data-theme="dark" で切り替わる */
 :root {
+  --bg: #ffffff;
+  --bg-grad: #eef1ff;
+  --bg-soft: #f4f6fc;
+  --card: #ffffff;
+  --text: #1c2142;
+  --muted: #5b6080;
+  --accent: #d99a00;
+  --accent-ink: #ffffff;
+  --accent-2: #0e7c6f;
+  --border: #d8dcef;
+  --header-bg: rgba(255, 255, 255, 0.85);
+}
+
+:root[data-theme="dark"] {
   --bg: #0d1021;
+  --bg-grad: #232a5e;
   --bg-soft: #161a33;
   --card: #1c2142;
   --text: #eef0ff;
   --muted: #a7abd0;
   --accent: #ffd166;
+  --accent-ink: #0d1021;
   --accent-2: #7ee0d2;
   --border: #2e3565;
+  --header-bg: rgba(13, 16, 33, 0.7);
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: radial-gradient(1200px 600px at 50% -10%, #232a5e 0%, var(--bg) 60%);
+  background: radial-gradient(1200px 600px at 50% -10%, var(--bg-grad) 0%, var(--bg) 60%);
   color: var(--text);
   font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
   min-height: 100vh;
@@ -28,7 +46,7 @@ a { color: var(--accent-2); }
   gap: 16px;
   padding: 16px 20px;
   border-bottom: 1px solid var(--border);
-  background: rgba(13, 16, 33, 0.7);
+  background: var(--header-bg);
   position: sticky;
   top: 0;
   backdrop-filter: blur(6px);
@@ -57,7 +75,7 @@ a { color: var(--accent-2); }
 .site-nav a:hover { color: var(--text); }
 
 .site-nav a.active {
-  color: var(--bg);
+  color: var(--accent-ink);
   background: var(--accent);
   font-weight: 700;
 }
@@ -115,7 +133,7 @@ main {
 }
 
 .badge.story { color: var(--accent); border-color: var(--accent); }
-.badge.cleared { color: var(--bg); background: var(--accent-2); border-color: var(--accent-2); font-weight: 700; }
+.badge.cleared { color: var(--accent-ink); background: var(--accent-2); border-color: var(--accent-2); font-weight: 700; }
 
 .empty {
   border: 1px dashed var(--border);
@@ -165,7 +183,7 @@ button {
 button.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--bg);
+  color: var(--accent-ink);
   font-weight: 700;
 }
 
@@ -191,3 +209,11 @@ table.records th { color: var(--muted); font-weight: 600; }
   font-size: 13px;
   padding: 24px 20px 40px;
 }
+
+.theme-toggle {
+  padding: 8px 14px;
+  font-size: 14px;
+}
+
+.theme-choices { display: flex; gap: 16px; flex-wrap: wrap; }
+.theme-choices label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
