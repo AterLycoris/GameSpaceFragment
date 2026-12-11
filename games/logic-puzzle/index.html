@@ -197,8 +197,12 @@
     }
     table.appendChild(headRow);
 
-    // 本体: 行カテゴリ 0..末尾-1、列カテゴリは行より後ろだけ
-    for (var r = 0; r < cats.length - 1; r++) {
+    // 本体: 段が下へ行くほどブロックが減り、最後の1つが左下に来る並び
+    // 行カテゴリは [0, 末尾, 末尾-1, ..., 2] の順
+    var rowCats = [0];
+    for (var rc = cats.length - 1; rc >= 2; rc--) rowCats.push(rc);
+    for (var rIdx = 0; rIdx < rowCats.length; rIdx++) {
+      var r = rowCats[rIdx];
       for (var ri = 0; ri < n; ri++) {
         var tr = document.createElement("tr");
         if (ri === 0) tr.className = "block-top";
@@ -211,7 +215,7 @@
         for (var cc = 1; cc < cats.length; cc++) {
           for (var ci = 0; ci < n; ci++) {
             var td = document.createElement("td");
-            if (cc <= r) {
+            if (!(r === 0 || cc < r)) {
               td.className = "spacer";
             } else {
               if (ci === 0) td.classList.add("block-left");
@@ -230,7 +234,8 @@
   }
 
   function makeCell(r, ri, c, ci) {
-    var key = [r, ri, c, ci].join(",");
+    // 保存キーはカテゴリ順に正規化する（行と列が入れ替わっても同じマス）
+    var key = r < c ? [r, ri, c, ci].join(",") : [c, ci, r, ri].join(",");
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "cell";
