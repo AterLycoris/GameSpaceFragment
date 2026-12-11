@@ -2,13 +2,12 @@
 // ゲームを追加するときは games/<id>/index.html を作り、ここに1件足す。
 // id は保存データのキーにも使うので、公開後に変えないこと。
 window.GSF_GAMES = [
-  // 例:
-  // {
-  //   id: "sample-puzzle",
-  //   title: "サンプル謎解き",
-  //   genre: "謎解き",
-  //   description: "説明文",
-  //   path: "games/sample-puzzle/",
-  //   story: false // 連携ストーリーのゲームなら true
-  // }
+  {
+    id: "logic-puzzle",
+    title: "論理パズル",
+    genre: "謎解き",
+    description: "ヒントから組み合わせを当てる論理パズル。21形式から4321形式まで全10ステージ。",
+    path: "games/logic-puzzle/",
+    story: false
+  }
 ];

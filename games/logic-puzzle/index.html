@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>論理パズル | GameSpaceFragment</title>
+<meta name="description" content="ヒントから組み合わせを当てる論理パズル。21形式から4321形式まで全10ステージ。">
+<script src="../../assets/theme.js"></script>
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .stage-select { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; }
+  .stage-select button { min-width: 52px; padding: 8px 10px; }
+  .stage-select button.current { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+  .stage-select .form-label { display: block; font-size: 11px; opacity: 0.75; }
+  .hints { line-height: 1.9; padding-left: 1.4em; margin: 8px 0; }
+  .grid-wrap { overflow-x: auto; padding-bottom: 8px; }
+  table.logic-grid { border-collapse: collapse; margin: 8px auto; }
+  table.logic-grid th, table.logic-grid td {
+    border: 1px solid var(--border);
+    text-align: center;
+    padding: 0;
+    min-width: 40px;
+    height: 40px;
+    font-size: 14px;
+  }
+  table.logic-grid th { background: var(--bg-soft); padding: 4px 6px; font-weight: 600; white-space: nowrap; }
+  table.logic-grid th.row-label { text-align: right; padding-right: 10px; }
+  table.logic-grid td.spacer { border: none; background: transparent; }
+  table.logic-grid td.block-left { border-left: 3px solid var(--muted); }
+  table.logic-grid td.block-right { border-right: 3px solid var(--muted); }
+  table.logic-grid th.block-left { border-left: 3px solid var(--muted); }
+  table.logic-grid th.block-right { border-right: 3px solid var(--muted); }
+  table.logic-grid tr.block-top td, table.logic-grid tr.block-top th { border-top: 3px solid var(--muted); }
+  table.logic-grid tr.block-bottom td, table.logic-grid tr.block-bottom th { border-bottom: 3px solid var(--muted); }
+  table.logic-grid button.cell {
+    width: 100%; height: 40px; border: none; border-radius: 0;
+    background: transparent; color: var(--text); font-size: 18px; padding: 0;
+  }
+  table.logic-grid button.cell.mark-x { color: var(--muted); }
+  table.logic-grid button.cell.mark-o { color: var(--accent-2); font-weight: 700; }
+  .result-msg { min-height: 1.6em; font-weight: 700; }
+  .result-msg.ok { color: var(--accent-2); }
+  .result-msg.ng { color: #d9534f; }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="site-title" href="../../">GameSpace<span class="fragment">Fragment</span></a>
+  <nav class="site-nav">
+    <a href="../../">ゲーム一覧</a>
+    <a href="../../mypage.html">マイページ</a>
+    <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false">ナイトモード</button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>論理パズル</h1>
+    <p>ヒントから、誰が何に当てはまるかを推理するパズル。ステージが進むほどグリッドの段数が増えて難しくなる。</p>
+  </section>
+
+  <div class="stage-select" id="stage-select"></div>
+  <p class="notice" id="progress-note"></p>
+
+  <section class="panel">
+    <h2 id="stage-title"></h2>
+    <p id="stage-intro"></p>
+    <ol class="hints" id="hint-list"></ol>
+  </section>
+
+  <section class="panel">
+    <h2>グリッド</h2>
+    <p class="notice">マスを押すたびに「空欄 → ×（違う）→ ○（確定）」と切り替わる。すべての組み合わせに○を付けたら「答え合わせ」を押そう。</p>
+    <div class="grid-wrap" id="grid-wrap"></div>
+    <div class="button-row">
+      <button class="primary" id="check-btn">答え合わせ</button>
+      <button id="reset-btn">印を消す</button>
+      <button id="answer-btn">答えを見る</button>
+      <button id="next-btn" hidden>次のステージへ</button>
+    </div>
+    <p class="result-msg" id="result-msg"></p>
+    <div id="answer-area"></div>
+  </section>
+</main>
+
+<footer class="site-footer">GameSpaceFragment</footer>
+
+<script src="../../assets/save.js"></script>
+<script src="stages.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var GAME_ID = "logic-puzzle";
+  var stages = window.GSF_LOGIC_STAGES || [];
+  var current = 0;
+  // marks[stageIndex] = { "rcat,ritem,ccat,citem": 1(×) | 2(○) }
+  var marks = {};
+
+  function loadProgress() {
+    var data = window.GSF.load();
+    var flags = data.story.flags || {};
+    marks = flags.logicPuzzleMarks || {};
+    return flags.logicPuzzleCleared || [];
+  }
+
+  function saveProgress(cleared) {
+    window.GSF.update(function (data) {
+      data.story.flags.logicPuzzleMarks = marks;
+      if (cleared) data.story.flags.logicPuzzleCleared = cleared;
+    });
+  }
+
+  var clearedStages = loadProgress();
+
+  function stageMarks() {
+    if (!marks[current]) marks[current] = {};
+    return marks[current];
+  }
+
+  function renderStageSelect() {
+    var wrap = document.getElementById("stage-select");
+    wrap.innerHTML = "";
+    stages.forEach(function (stage, i) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      if (i === current) btn.className = "current";
+      btn.innerHTML = (clearedStages.indexOf(stage.stage) >= 0 ? "✓ " : "") + stage.stage +
+        '<span class="form-label">' + stage.form + "形式</span>";
+      btn.addEventListener("click", function () { selectStage(i); });
+      wrap.appendChild(btn);
+    });
+    document.getElementById("progress-note").textContent =
+      "クリア済み " + clearedStages.length + " / " + stages.length + " ステージ";
+  }
+
+  function selectStage(i) {
+    current = i;
+    window.GSF.recordPlay(GAME_ID);
+    render();
+  }
+
+  function render() {
+    var stage = stages[current];
+    renderStageSelect();
+    document.getElementById("stage-title").textContent =
+      "ステージ" + stage.stage + "「" + stage.title + "」（" + stage.form + "形式）";
+    var catNames = stage.categories.map(function (c) { return c.name; }).join("・");
+    document.getElementById("stage-intro").textContent =
+      catNames + "の組み合わせを、以下のヒントから当ててください。同じものは重なりません。";
+
+    var hintList = document.getElementById("hint-list");
+    hintList.innerHTML = "";
+    stage.hints.forEach(function (hint) {
+      var li = document.createElement("li");
+      li.textContent = hint;
+      hintList.appendChild(li);
+    });
+
+    document.getElementById("result-msg").textContent = "";
+    document.getElementById("result-msg").className = "result-msg";
+    document.getElementById("answer-area").innerHTML = "";
+    document.getElementById("next-btn").hidden = current >= stages.length - 1;
+    renderGrid(stage);
+  }
+
+  function renderGrid(stage) {
+    var cats = stage.categories;
+    var n = cats[0].items.length;
+    var wrap = document.getElementById("grid-wrap");
+    var table = document.createElement("table");
+    table.className = "logic-grid";
+
+    // ヘッダー行: 列カテゴリ 1..末尾
+    var headRow = document.createElement("tr");
+    headRow.appendChild(document.createElement("th"));
+    for (var c = 1; c < cats.length; c++) {
+      cats[c].items.forEach(function (item, idx) {
+        var th = document.createElement("th");
+        th.textContent = item;
+        if (idx === 0) th.className = "block-left";
+        if (idx === n - 1) th.className = "block-right";
+        headRow.appendChild(th);
+      });
+    }
+    table.appendChild(headRow);
+
+    // 本体: 行カテゴリ 0..末尾-1、列カテゴリは行より後ろだけ
+    for (var r = 0; r < cats.length - 1; r++) {
+      for (var ri = 0; ri < n; ri++) {
+        var tr = document.createElement("tr");
+        if (ri === 0) tr.className = "block-top";
+        if (ri === n - 1) tr.className = "block-bottom";
+        var label = document.createElement("th");
+        label.className = "row-label";
+        label.textContent = cats[r].items[ri];
+        tr.appendChild(label);
+
+        for (var cc = 1; cc < cats.length; cc++) {
+          for (var ci = 0; ci < n; ci++) {
+            var td = document.createElement("td");
+            if (cc <= r) {
+              td.className = "spacer";
+            } else {
+              if (ci === 0) td.classList.add("block-left");
+              if (ci === n - 1) td.classList.add("block-right");
+              td.appendChild(makeCell(r, ri, cc, ci));
+            }
+            tr.appendChild(td);
+          }
+        }
+        table.appendChild(tr);
+      }
+    }
+
+    wrap.innerHTML = "";
+    wrap.appendChild(table);
+  }
+
+  function makeCell(r, ri, c, ci) {
+    var key = [r, ri, c, ci].join(",");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cell";
+    paintCell(btn, stageMarks()[key] || 0);
+    btn.addEventListener("click", function () {
+      var next = ((stageMarks()[key] || 0) + 1) % 3;
+      if (next === 0) delete stageMarks()[key];
+      else stageMarks()[key] = next;
+      paintCell(btn, next);
+      saveProgress(null);
+    });
+    return btn;
+  }
+
+  function paintCell(btn, state) {
+    btn.textContent = state === 1 ? "×" : state === 2 ? "○" : "";
+    btn.className = "cell" + (state === 1 ? " mark-x" : state === 2 ? " mark-o" : "");
+  }
+
+  // 正解の○位置集合
+  function solutionKeys(stage) {
+    var keys = {};
+    var cats = stage.categories;
+    stage.solution.forEach(function (row) {
+      for (var r = 0; r < cats.length - 1; r++) {
+        for (var c = r + 1; c < cats.length; c++) {
+          keys[[r, row[r], c, row[c]].join(",")] = true;
+        }
+      }
+    });
+    return keys;
+  }
+
+  function showAnswer(stage) {
+    var area = document.getElementById("answer-area");
+    var head = stage.categories.map(function (c) { return "<th>" + escapeHtml(c.name) + "</th>"; }).join("");
+    var rows = stage.solution.map(function (row) {
+      return "<tr>" + row.map(function (itemIdx, c) {
+        return "<td>" + escapeHtml(stage.categories[c].items[itemIdx]) + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    area.innerHTML = '<table class="records"><thead><tr>' + head +
+      "</tr></thead><tbody>" + rows + "</tbody></table>";
+  }
+
+  document.getElementById("check-btn").addEventListener("click", function () {
+    var stage = stages[current];
+    var answer = solutionKeys(stage);
+    var mine = stageMarks();
+    var msg = document.getElementById("result-msg");
+
+    var myCircles = Object.keys(mine).filter(function (k) { return mine[k] === 2; });
+    var correct = myCircles.filter(function (k) { return answer[k]; }).length;
+    var total = Object.keys(answer).length;
+
+    if (correct === total && myCircles.length === total) {
+      msg.textContent = "正解！ ステージ" + stage.stage + "クリア。";
+      msg.className = "result-msg ok";
+      if (clearedStages.indexOf(stage.stage) < 0) {
+        clearedStages.push(stage.stage);
+        clearedStages.sort(function (a, b) { return a - b; });
+      }
+      saveProgress(clearedStages);
+      window.GSF.recordClear(GAME_ID, clearedStages.length);
+      renderStageSelect();
+      showAnswer(stage);
+    } else if (myCircles.length < total) {
+      msg.textContent = "○がまだ足りない（" + myCircles.length + " / " + total + "）。";
+      msg.className = "result-msg ng";
+    } else {
+      msg.textContent = "どこか違うみたいだ。ヒントを見直してみよう。";
+      msg.className = "result-msg ng";
+    }
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    marks[current] = {};
+    saveProgress(null);
+    render();
+  });
+
+  document.getElementById("answer-btn").addEventListener("click", function () {
+    if (!window.confirm("答えを表示します。よろしいですか？")) return;
+    showAnswer(stages[current]);
+  });
+
+  document.getElementById("next-btn").addEventListener("click", function () {
+    if (current < stages.length - 1) selectStage(current + 1);
+  });
+
+  function escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
