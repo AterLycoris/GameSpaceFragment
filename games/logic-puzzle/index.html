@@ -39,6 +39,18 @@
   table.logic-grid button.cell.mark-x { color: var(--muted); }
   table.logic-grid button.cell.mark-o { color: var(--accent-2); font-weight: 700; }
   .result-msg { min-height: 1.6em; font-weight: 700; }
+  @media (max-width: 640px) {
+    .stage-select { display: grid; grid-template-columns: repeat(5, 1fr); }
+    .stage-select button { min-width: 0; padding: 8px 2px; }
+    .hints { line-height: 1.8; font-size: 15px; }
+    table.logic-grid th, table.logic-grid td { min-width: 34px; height: 36px; font-size: 12px; }
+    table.logic-grid button.cell { height: 36px; font-size: 16px; touch-action: manipulation; }
+    table.logic-grid th.row-label {
+      position: sticky; left: 0; z-index: 1;
+      background: var(--bg-soft);
+    }
+    .button-row button { flex: 1 1 40%; }
+  }
   .result-msg.ok { color: var(--accent-2); }
   .result-msg.ng { color: #d9534f; }
 </style>
