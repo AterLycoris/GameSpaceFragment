@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>論理パズル | GameSpaceFragment</title>
 <meta name="description" content="ヒントから組み合わせを当てる論理パズル。21形式から4321形式まで全10ステージ。">
-<script src="../../assets/theme.js?v=20261212d"></script>
-<link rel="stylesheet" href="../../assets/style.css?v=20261212d">
+<script src="../../assets/theme.js?v=20261212e"></script>
+<link rel="stylesheet" href="../../assets/style.css?v=20261212e">
 <style>
   .stage-select { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; }
   .stage-select button { min-width: 52px; padding: 8px 10px; }
@@ -17,7 +17,7 @@
   table.logic-grid { border-collapse: collapse; margin: 8px auto; table-layout: fixed; width: max-content; }
   table.logic-grid th, table.logic-grid td { width: 40px; }
   table.logic-grid th.row-label, table.logic-grid tr:first-child th:first-child { width: 7.5em; }
-  table.logic-grid tr:first-child th { height: 8em; }
+  table.logic-grid tr:first-child th { height: var(--head-h, 8em); }
   table.logic-grid tr:first-child th:not(:first-child) {
     writing-mode: vertical-rl;
     text-orientation: upright;
@@ -112,8 +112,8 @@
 
 <footer class="site-footer">GameSpaceFragment</footer>
 
-<script src="../../assets/save.js?v=20261212d"></script>
-<script src="stages.js?v=20261212d"></script>
+<script src="../../assets/save.js?v=20261212e"></script>
+<script src="stages.js?v=20261212e"></script>
 <script>
 (function () {
   "use strict";
@@ -197,6 +197,14 @@
     var wrap = document.getElementById("grid-wrap");
     var table = document.createElement("table");
     table.className = "logic-grid";
+    // 見出し行の高さは一番長い列見出しに合わせる
+    var maxHeadLen = 1;
+    for (var hc = 1; hc < cats.length; hc++) {
+      cats[hc].items.forEach(function (item) {
+        if (item.length > maxHeadLen) maxHeadLen = item.length;
+      });
+    }
+    table.style.setProperty("--head-h", (maxHeadLen * 1.18 + 0.6) + "em");
 
     // ヘッダー行: 列カテゴリ 1..末尾
     var headRow = document.createElement("tr");
